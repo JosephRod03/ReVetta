@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReVetta — Instrumentos de madera recuperada</title>
+<style>
+/* VOICE: artesanal, sereno, del bosque al escenario.
+   IDEA: un mapa topográfico que suena — el relieve de la madera convertido en cuerdas.
+   PICTURE: portada topográfica viva con luz bajo el cursor; bosque que respira; líneas que vibran.
+   COLOUR and TYPE: verde #2b351d, crema #f4f1ea, tinta #151515; CocoGothic + Vegan Style en iniciales.
+   LAYOUT: header fijo, portada a pantalla completa, bandas a sangre, catálogo que aparece en la misma página. */
+@font-face{font-family:Coco;src:url(assets/fonts/CocoGothic_trial.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Coco;src:url(assets/fonts/CocoGothic-Italic_trial.woff) format("woff");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:Coco;src:url(assets/fonts/CocoGothic-Light_trial.woff) format("woff");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:Coco;src:url(assets/fonts/CocoGothic-LightItalic_trial.woff) format("woff");font-weight:300;font-style:italic;font-display:swap}
+@font-face{font-family:Coco;src:url(assets/fonts/CocoGothic-Bold_trial.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:Vegan;src:url(assets/fonts/VeganStyle.woff) format("woff");font-display:swap}
+:root{color-scheme:light;--green:#2b351d;--cream:#f4f1ea;--ink:#151515;--deep:#0f130a;--night:#0f130a;--line:rgba(21,21,21,.14);--hh:72px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:var(--hh)}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 17px/1.6 Coco,"Century Gothic",Futura,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid #c9b98a;outline-offset:3px}
+.v{font-family:Vegan,cursive;font-style:normal;font-weight:400;font-size:1.28em;line-height:0;display:inline-block;transform:translateY(.03em);margin-right:.01em;letter-spacing:0}
+.w{white-space:nowrap}h2.vt{line-height:1.5!important}.what h2.vt{font-size:clamp(38px,4.3vw,62px)}
+
+/* Header */
+.hdr{position:fixed;inset:0 0 auto 0;height:var(--hh);background:#2b351d;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 max(4vw,16px);box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.hdr .logo{display:flex;align-items:center;height:100%}
+.hdr .logo img{height:38px;width:auto}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,36px)}
+.nav a{color:#f4f1ea;text-decoration:none;font-weight:400;font-size:15px;letter-spacing:.01em;padding:10px 0;position:relative;white-space:nowrap}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.nav a:hover::after,.nav a.on::after{transform:scaleX(1)}
+.cart-btn{position:relative;background:none;border:0;width:44px;height:44px;display:grid;place-items:center;color:#f4f1ea;border-radius:50%}
+.cart-btn:hover{background:rgba(255,255,255,.08)}
+.cart-btn svg{width:24px;height:24px}
+.badge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#f4f1ea;color:#2b351d;font:700 11px/18px Coco,sans-serif;text-align:center;padding:0 4px;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.badge.show{transform:scale(1)}.badge.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.35)}}
+.burger{display:none;background:none;border:0;width:44px;height:44px;color:#f4f1ea}
+.right{display:flex;align-items:center;gap:6px}
+@media(max-width:960px){
+ .burger{display:grid;place-items:center}
+ .nav{position:fixed;top:var(--hh);left:0;right:0;flex-direction:column;align-items:flex-start;gap:0;background:#2b351d;padding:8px max(4vw,16px) 20px;transform:translateY(-120%);transition:transform .4s ease;z-index:-1}
+ .nav.open{transform:none}
+ .nav a{font-size:18px;padding:12px 0;width:100%}
+}
+
+/* Hero */
+.hero{position:relative;height:100svh;min-height:520px;background:#0f130a url(assets/img/topo-portada.jpg) center/cover;overflow:hidden;cursor:pointer;margin-top:0}
+.hero canvas,.forest canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .brand{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(62vw,620px);pointer-events:none;z-index:2;filter:drop-shadow(0 6px 30px rgba(0,0,0,.35))}
+.hint{position:absolute;left:50%;bottom:clamp(24px,5vh,48px);transform:translateX(-50%);z-index:2;pointer-events:none;color:rgba(244,241,234,.78);font-size:14px;font-weight:300;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;background:rgba(15,19,10,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap}
+.hint .bar{width:70px;height:2px;background:rgba(244,241,234,.2);border-radius:2px;overflow:hidden;display:none}
+.hint .bar i{display:block;height:100%;width:0;background:#f4f1ea}
+.hint.playing .bar{display:block}
+
+/* Forest */
+.forest{position:relative;height:max(100svh,640px);background:#1f2a14 url(assets/img/bosque.jpg) center/cover;overflow:hidden}
+.forest .star{position:absolute;top:50%;left:34%;width:min(82vh,64vw);aspect-ratio:1;transform:translate(-50%,-50%);z-index:1;pointer-events:none;filter:drop-shadow(0 0 40px rgba(244,241,234,.35))}
+.forest .copy{position:absolute;z-index:2;top:50%;left:46%;transform:translateY(-50%);width:min(560px,46vw);padding:clamp(24px,3.2vw,44px);background:rgba(244,241,234,.80);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);border-radius:4px;color:#151515}
+.forest h2{margin:0 0 .6em;font:400 italic clamp(32px,4vw,54px)/1.12 Coco,sans-serif;color:#151515;text-wrap:balance}
+.forest blockquote{margin:0;font:300 italic clamp(16px,1.35vw,19px)/1.55 Coco,sans-serif;color:#151515}
+.forest cite{display:block;margin-top:.8em;font-style:italic;font-weight:300;font-size:.92em;opacity:.8}
+
+/* Qué hacemos */
+.band{padding:clamp(64px,9vw,128px) max(6vw,18px)}
+.what{background:#f4f1ea;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center;max-width:1400px;margin:0 auto}
+.what-wrap{background:#f4f1ea}
+.what h2,.cat h2,.inst h2,.contact h2{margin:0 0 .5em;font:400 italic clamp(40px,5vw,68px)/1.05 Coco,sans-serif;color:#0f130a;text-wrap:balance}
+.what p{margin:0 0 1.1em;font-weight:300;font-size:clamp(17px,1.3vw,19px);line-height:1.7;color:#151515;max-width:58ch;text-align:left}
+.what p.last{font-style:normal;font-weight:400}
+.strings{position:relative;aspect-ratio:1;width:100%;max-width:640px;justify-self:end;cursor:crosshair;touch-action:pan-y}
+.strings canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* Instrumentos */
+.inst-wrap{background:#151515;color:#f4f1ea}
+.inst{max-width:1400px;margin:0 auto}
+.inst h2{color:#f4f1ea}
+.inst .lead{margin:0 0 clamp(32px,4vw,56px);color:rgba(244,241,234,.7);max-width:56ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,36px)}
+.card{position:relative;border:0;padding:0;background:#0f130a;border-radius:6px;overflow:hidden;text-align:left;transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .55s;color:#f4f1ea;aspect-ratio:4/5}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .6s;filter:saturate(.9) brightness(.82)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(10,12,6,.85))}
+.card span{position:absolute;left:clamp(18px,2vw,28px);right:18px;bottom:clamp(18px,2vw,28px);z-index:1;font:300 clamp(22px,2.1vw,30px)/1.15 Coco,sans-serif;transition:letter-spacing .4s}
+.card small{display:block;font-size:13px;font-weight:300;opacity:.75;margin-top:8px;letter-spacing:.02em}
+.card:hover,.card:focus-visible{transform:scale(1.045);box-shadow:0 24px 60px rgba(0,0,0,.5);z-index:2}
+.card:hover span,.card:focus-visible span{font-weight:700}
+.card:hover img{transform:scale(1.04);filter:saturate(1) brightness(.92)}
+.card.playing small::before{content:"♪ ";}
+
+/* Sweep transition */
+.sweep{position:fixed;inset:0;z-index:80;background:#0f130a url(assets/img/topo-portada.jpg) center/cover;transform:translateX(110%);pointer-events:none;will-change:transform;box-shadow:-30px 0 60px rgba(0,0,0,.35);visibility:hidden}
+.sweep.run{visibility:visible}
+.sweep.run{animation:sweep 1.05s cubic-bezier(.77,0,.18,1) forwards}
+@keyframes sweep{0%{transform:translateX(110%)}46%,54%{transform:translateX(0)}100%{transform:translateX(-110%)}}
+
+/* Catálogo */
+.cat-wrap{background:#f4f1ea;display:none;border-top:1px solid var(--line)}
+.cat-wrap.open{display:block}
+.cat{max-width:1300px;margin:0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 clamp(28px,4vw,48px);border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;padding:14px 18px 16px;font-size:17px;font-weight:300;color:#151515;position:relative;min-height:44px}
+.tab::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:#2b351d;transform:scaleX(0);transition:transform .35s}
+.tab[aria-selected=true]{font-weight:700}.tab[aria-selected=true]::after{transform:scaleX(1)}
+.prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.prods.fade{animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+.prod{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 0 var(--line);display:flex;flex-direction:column;transition:box-shadow .4s}
+.prod:hover{box-shadow:0 18px 50px rgba(43,53,29,.16)}
+.car{position:relative;aspect-ratio:1;overflow:hidden;background:#e9e4d8}
+.track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track figure{flex:0 0 100%;margin:0;scroll-snap-align:start;overflow:hidden}
+.track img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.prod:hover .track img{transform:scale(1.08)}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(244,241,234,.92);color:#151515;display:grid;place-items:center;opacity:0;transition:opacity .35s;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.arr.p{left:12px}.arr.n{right:12px}
+.dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px;opacity:0;transition:opacity .35s}
+.dots button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:rgba(244,241,234,.6)}
+.dots button.on{background:#f4f1ea;width:22px;border-radius:5px}
+.prod:hover .arr,.prod:hover .dots,.prod:focus-within .arr,.prod:focus-within .dots{opacity:1}
+@media(hover:none){.arr,.dots{opacity:1}}
+.info{padding:clamp(20px,2.4vw,30px);display:flex;flex-direction:column;gap:10px;flex:1}
+.info h3{margin:0;font:400 clamp(22px,2vw,28px)/1.2 Coco,sans-serif;color:#0f130a}
+.info p{margin:0;color:#151515;font-size:16px;line-height:1.6}
+.add{margin-top:auto;align-self:flex-start;background:#2b351d;color:#f4f1ea;border:0;border-radius:999px;padding:12px 22px;font-weight:400;font-size:15px;min-height:44px;transition:background .3s}
+.add:hover{background:#151515}
+.note{margin:28px 0 0;font-size:13px;color:rgba(21,21,21,.6)}
+
+/* Contacto */
+.contact-wrap{background:#2b351d;color:#f4f1ea}
+.contact{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px)}
+.contact h2{color:#f4f1ea}
+.contact p{color:rgba(244,241,234,.8);max-width:44ch}
+form{display:grid;gap:16px}
+label{display:grid;gap:6px;font-size:14px;color:rgba(244,241,234,.8)}
+input,textarea{font:300 16px/1.5 Coco,sans-serif;color:#f4f1ea;background:rgba(244,241,234,.06);border:1px solid rgba(244,241,234,.25);border-radius:4px;padding:12px 14px;min-height:44px}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:#f4f1ea}
+.send{justify-self:start;background:#f4f1ea;color:#2b351d;border:0;border-radius:999px;padding:12px 26px;font-weight:700;min-height:44px}
+.ok{display:none;color:#f4f1ea;font-weight:400}
+.ok.show{display:block}
+footer{background:#0f130a;color:rgba(244,241,234,.6);padding:28px max(6vw,18px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px}
+footer img{height:30px;width:auto}
+
+/* Carrito */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:#f4f1ea;z-index:90;transform:translateX(100%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.25)}
+.drawer.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line);font-weight:700;font-size:18px}
+.drawer ul{list-style:none;margin:0;padding:8px 24px;flex:1;overflow:auto}
+.drawer li{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.drawer li img{width:56px;height:70px;object-fit:cover;border-radius:3px}
+.drawer li div{flex:1;font-size:15px}
+.drawer li button,.x{background:none;border:0;min-width:44px;min-height:44px;font-size:22px;line-height:1;color:#151515}
+.drawer .empty{padding:24px;color:rgba(21,21,21,.6)}
+.drawer footer{background:none;padding:20px 24px;border-top:1px solid var(--line)}
+.drawer .go{width:100%;background:#2b351d;color:#f4f1ea;border:0;border-radius:999px;padding:14px;font-weight:700;min-height:44px}
+.scrim{position:fixed;inset:0;background:rgba(10,12,6,.45);z-index:85;opacity:0;pointer-events:none;transition:opacity .4s}
+.scrim.open{opacity:1;pointer-events:auto}
+
+@media(max-width:900px){
+ .what,.contact{grid-template-columns:minmax(0,1fr)}
+ .strings{justify-self:center}
+ .cards{grid-template-columns:minmax(0,1fr)}
+ .card{aspect-ratio:16/10}
+ .forest .star{left:50%;top:36%;width:min(70vh,92vw)}
+ .forest .copy{left:50%;top:auto;bottom:6vh;transform:translateX(-50%);width:min(560px,90vw)}
+}
+@media(max-width:600px){.prods{grid-template-columns:minmax(0,1fr)}.hint{font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sweep.run{animation-duration:.01s}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <a class="logo" href="#inicio" aria-label="ReVetta, inicio"><img src="assets/img/rv-blanco.svg" alt="ReVetta"></a>
+  <div class="right">
+    <nav class="nav" id="nav">
+      <a href="#mas-alla">Más allá de un instrumento</a>
+      <a href="#que-hacemos">¿Qué hacemos?</a>
+      <a href="#instrumentos">Instrumentos</a>
+      <a href="#contacto">Contáctanos</a>
+    </nav>
+    <button class="cart-btn" id="cartBtn" aria-label="Carrito de compras">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L21 8H6.1"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
+      <span class="badge" id="badge">0</span>
+    </button>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="inicio" aria-label="Portada">
+    <canvas id="heroGL"></canvas>
+    <img class="brand" src="assets/img/revetta-blanco.svg" alt="ReVetta">
+    <div class="hint" id="hint"><span id="hintTxt">Haz clic para escuchar</span><span class="bar"><i id="hintBar"></i></span></div>
+  </section>
+
+  <section class="forest" id="mas-alla" aria-label="Más allá de un instrumento">
+    <canvas id="forestGL"></canvas>
+    <img class="star" src="assets/img/estrella-blanca.svg" alt="">
+    <div class="copy">
+      <h2 class="vt">Más que <span class="w"><span class="v">M</span>adera,</span> es darle vida al <span class="w"><span class="v">S</span>onido</span></h2>
+      <blockquote>“Nosotros no inventamos la música, la música ya estaba ahí esperando ser descubierta”
+        <cite>Rodney “El Chombo” Clark</cite></blockquote>
+    </div>
+  </section>
+
+  <div class="what-wrap" id="que-hacemos">
+    <section class="what band">
+      <div>
+        <h2 class="vt"><span class="w">¿<span class="v">Q</span>ué</span> <span class="w"><span class="v">H</span>acemos?</span></h2>
+        <p>En ReVetta transformamos madera recuperada en instrumentos musicales únicos. Rescatamos madera procedente de podas urbanas y de bosques secos, dando una segunda vida a materiales que conservan su propia historia. A través del diseño, la artesanía y la música, convertimos lo que antes tenía otro propósito en instrumentos capaces de crear nuevas melodías.</p>
+        <p class="last">Porque la madera no termina su historia: empieza una nueva forma de sonar.</p>
+      </div>
+      <div class="strings" id="strings" aria-hidden="true"><canvas id="stringsCv"></canvas></div>
+    </section>
+  </div>
+
+  <div class="inst-wrap" id="instrumentos">
+    <section class="inst band">
+      <h2>Instrumentos</h2>
+      <p class="lead">Elige una familia para escucharla y explorar sus modelos.</p>
+      <div class="cards">
+        <button class="card" data-cat="acusticas"><img src="assets/img/tocando-acustica.jpg" alt="Persona tocando una guitarra acústica"><span>Guitarras Acústicas<small>Escuchar y ver modelos</small></span></button>
+        <button class="card" data-cat="electricas"><img src="assets/img/tocando-electrica.jpg" alt="Persona tocando una guitarra eléctrica"><span>Guitarras Eléctricas<small>Escuchar y ver modelos</small></span></button>
+        <button class="card" data-cat="piano"><img src="assets/img/tocando-piano.jpg" alt="Persona tocando el piano"><span>Piano<small>Escuchar y ver modelos</small></span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="cat-wrap" id="catalogo">
+    <section class="cat band">
+      <h2>Catálogo</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-cat="acusticas">Guitarras Acústicas</button>
+        <button class="tab" role="tab" data-cat="electricas">Guitarras Eléctricas</button>
+        <button class="tab" role="tab" data-cat="piano">Piano</button>
+      </div>
+      <div class="prods" id="prods"></div>
+      <p class="note">Descripciones de ejemplo: sustitúyelas por las fichas reales de cada instrumento.</p>
+    </section>
+  </div>
+
+  <div class="contact-wrap" id="contacto">
+    <section class="contact band">
+      <div>
+        <h2>Contáctanos</h2>
+        <p>¿Buscas un instrumento a medida o quieres saber de qué árbol nació tu próxima guitarra? Escríbenos y te respondemos.</p>
+      </div>
+      <form id="form">
+        <label>Nombre<input name="nombre" id="fNombre" required autocomplete="name"></label>
+        <label>Correo electrónico<input name="correo" type="email" id="fCorreo" required autocomplete="email"></label>
+        <label>Mensaje<textarea name="mensaje" id="fMsg" required></textarea></label>
+        <button class="send" type="submit">Enviar mensaje</button>
+        <p class="ok" id="ok">Gracias. Este formulario es una demostración: conéctalo a tu correo o servicio de formularios para recibir los mensajes.</p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <img src="assets/img/revetta-blanco.svg" alt="ReVetta">
+  <span>© 2026 ReVetta · Madera recuperada, nueva forma de sonar</span>
+</footer>
+
+<div class="sweep" id="sweep" aria-hidden="true"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Carrito">
+  <header>Tu carrito <button class="x" id="closeCart" aria-label="Cerrar carrito">×</button></header>
+  <ul id="cartList"></ul>
+  <footer><button class="go" id="checkout">Solicitar pedido</button></footer>
+</aside>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- WebGL helper ---------- */
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const NOISE=`vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}vec2 m289(vec2 x){return x-floor(x*(1./289.))*289.;}vec3 perm(vec3 x){return m289(((x*34.)+1.)*x);}
+float snoise(vec2 v){const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);vec2 i=floor(v+dot(v,C.yy));vec2 x0=v-i+dot(i,C.xx);vec2 i1=(x0.x>x0.y)?vec2(1.,0.):vec2(0.,1.);vec4 x12=x0.xyxy+C.xxzz;x12.xy-=i1;i=m289(i);vec3 p=perm(perm(i.y+vec3(0.,i1.y,1.))+i.x+vec3(0.,i1.x,1.));vec3 m=max(.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.);m=m*m;m=m*m;vec3 x=2.*fract(p*C.www)-1.;vec3 h=abs(x)-.5;vec3 ox=floor(x+.5);vec3 a0=x-ox;m*=1.79284291400159-.85373472095314*(a0*a0+h*h);vec3 g;g.x=a0.x*x0.x+h.x*x0.y;g.yz=a0.yz*x12.xz+h.yz*x12.yw;return 130.*dot(m,g);}`;
+const COVER='vec2 cover(vec2 uv,vec2 r,vec2 t){float rs=r.x/r.y,rt=t.x/t.y;vec2 s=rs>rt?vec2(1.,rt/rs):vec2(rs/rt,1.);return (uv-.5)*s+.5;}';
+function layer(canvas,frag,urls,onFrame){
+  const gl=canvas.getContext('webgl',{antialias:false,premultipliedAlpha:false});
+  if(!gl)return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision highp float;'+NOISE+COVER+frag));gl.linkProgram(pr);gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const U={};const u=n=>U[n]??=gl.getUniformLocation(pr,n);
+  const sizes=[];let loaded=0,visible=false,raf=0,t0=performance.now();
+  urls.forEach((url,i)=>{const im=new Image();im.onload=()=>{const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+    gl.uniform1i(u('uT'+i),i);sizes[i]=[im.naturalWidth,im.naturalHeight];if(++loaded===urls.length){gl.uniform2f(u('uTexRes'),...sizes[0]);canvas.style.opacity=1;kick()}};im.src=url});
+  canvas.style.opacity=0;canvas.style.transition='opacity .8s';
+  const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(canvas.clientWidth*d);canvas.height=Math.round(canvas.clientHeight*d);gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(u('uRes'),canvas.width,canvas.height)};
+  new ResizeObserver(resize).observe(canvas);resize();
+  const draw=now=>{raf=0;if(loaded<urls.length)return;const t=reduce?0:(now-t0)/1000;gl.uniform1f(u('uTime'),t);onFrame&&onFrame(gl,u,t);gl.drawArrays(gl.TRIANGLES,0,3);if(visible&&!reduce)raf=requestAnimationFrame(draw)};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+  new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)kick()}).observe(canvas);
+  return{kick,canvas};
+}
+
+/* ---------- Portada: topografía viva + luz + audio ---------- */
+const hero=$('#inicio');
+const HERO_FS=`uniform sampler2D uT0;uniform vec2 uRes,uTexRes,uMouse,uRip;uniform float uTime,uLight,uRipT;
+void main(){vec2 uv=gl_FragCoord.xy/uRes;float a=6.2831853*uTime/48.;
+vec2 p=uv*vec2(uRes.x/uRes.y,1.)*1.5;vec2 c1=vec2(cos(a),sin(a))*.9,c2=vec2(cos(2.*a+1.3),sin(2.*a+1.3))*.55;
+vec2 w=vec2(snoise(p+c1)+.5*snoise(p*2.1+c2+3.7),snoise(p+c1+11.3)+.5*snoise(p*2.1-c2+7.1));
+vec2 tuv=cover(uv,uRes,uTexRes)*.93+.035+w*.016;vec3 col=texture2D(uT0,tuv).rgb;
+float line=smoothstep(.09,.3,dot(col,vec3(.3333)));vec3 warm=vec3(.97,.91,.76);
+vec2 d=(gl_FragCoord.xy-uMouse)/uRes.y;float L=exp(-dot(d,d)/.0095)*uLight;
+col+=line*L*warm*1.45+L*.05*warm;
+if(uRipT>=0.){float rd=length((gl_FragCoord.xy-uRip)/uRes.y);float ring=exp(-pow((rd-uRipT*.42)/.03,2.))*exp(-uRipT*1.4);col+=line*ring*warm*.9;}
+gl_FragColor=vec4(col,1.);}`;
+const hm={x:-999,y:-999,tx:-999,ty:-999,on:0,lt:0},rip={x:0,y:0,t:-1};
+const heroL=layer($('#heroGL'),HERO_FS,['assets/img/topo-portada.jpg'],(gl,u,t)=>{
+  const c=$('#heroGL'),k=c.width/c.clientWidth;
+  if(hm.x<-900){hm.x=hm.tx;hm.y=hm.ty}
+  hm.x+=(hm.tx-hm.x)*.18;hm.y+=(hm.ty-hm.y)*.18;hm.lt+=((hm.on?1:0)-hm.lt)*.08;
+  gl.uniform2f(u('uMouse'),hm.x*k,(c.clientHeight-hm.y)*k);gl.uniform1f(u('uLight'),hm.lt);
+  const rt=rip.t<0?-1:(performance.now()-rip.t)/1000;gl.uniform1f(u('uRipT'),rt>3?-1:rt);gl.uniform2f(u('uRip'),rip.x*k,(c.clientHeight-rip.y)*k);
+});
+hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();hm.tx=e.clientX-r.left;hm.ty=e.clientY-r.top;hm.on=1;heroL&&heroL.kick()});
+hero.addEventListener('pointerleave',()=>{hm.on=0});
+const bird=new Audio('assets/audio/Sweet_Bird.mp3');bird.preload='auto';let birdBusy=false;
+const hint=$('#hint'),hintTxt=$('#hintTxt'),hintBar=$('#hintBar');
+const birdDone=()=>{birdBusy=false;hint.classList.remove('playing');hintTxt.textContent='Haz clic para escuchar';hintBar.style.width=0};
+bird.addEventListener('ended',birdDone);
+bird.addEventListener('timeupdate',()=>{if(bird.duration)hintBar.style.width=(bird.currentTime/bird.duration*100)+'%'});
+hero.addEventListener('click',e=>{const r=hero.getBoundingClientRect();rip.x=e.clientX-r.left;rip.y=e.clientY-r.top;rip.t=performance.now();heroL&&heroL.kick();
+  if(birdBusy)return;birdBusy=true;bird.currentTime=0;hint.classList.add('playing');hintTxt.textContent='Escuchando…';
+  bird.play().catch(birdDone)});
+
+/* ---------- Bosque: ramas y hojas en loop perfecto ---------- */
+const FOREST_FS=`uniform sampler2D uT0,uT1;uniform vec2 uRes,uTexRes;uniform float uTime;
+void main(){vec2 uv=cover(gl_FragCoord.xy/uRes,uRes,uTexRes);float m=texture2D(uT1,uv).r;m*=smoothstep(1.02,.55,1.-uv.y)*.85+.15;
+float a=6.2831853*uTime/12.;float g=.65+.35*sin(a+uv.x*3.-uv.y*1.5);
+vec2 d;d.x=(sin(a+uv.y*7.+uv.x*4.)*.55+sin(2.*a+uv.x*13.-uv.y*9.)*.3+sin(3.*a+uv.x*29.+uv.y*21.)*.15)*g;
+d.y=cos(a+uv.x*6.-uv.y*3.)*.3+sin(2.*a+uv.y*15.+uv.x*7.)*.18;
+d+=vec2(sin(5.*a+uv.x*190.+uv.y*130.),cos(4.*a+uv.y*170.-uv.x*110.))*.18;
+vec2 s=clamp(uv+d*m*.0026,.001,.999);gl_FragColor=vec4(texture2D(uT0,s).rgb,1.);}`;
+layer($('#forestGL'),FOREST_FS,['assets/img/bosque.jpg','assets/img/bosque-mask.jpg']);
+
+/* ---------- ¿Qué hacemos?: líneas topográficas como cuerdas ---------- */
+const sBox=$('#strings'),sCv=$('#stringsCv'),sx=sCv.getContext('2d');
+let topo=null,sVis=false,sRaf=0;const sMouse={x:-1e4,y:-1e4,vx:0,vy:0,t:0};
+fetch('assets/topo-negro.json').then(r=>r.json()).then(d=>{
+  topo={w:d.w,lines:d.lines.filter(l=>l.p.length>16).map(l=>{const n=l.p.length/2,b=new Float32Array(l.p),nx=new Float32Array(n),ny=new Float32Array(n);
+    for(let i=0;i<n;i++){const a=l.c?(i-1+n)%n:Math.max(0,i-1),c=l.c?(i+1)%n:Math.min(n-1,i+1);let tx=b[c*2]-b[a*2],ty=b[c*2+1]-b[a*2+1];const L=Math.hypot(tx,ty)||1;nx[i]=-ty/L;ny[i]=tx/L}
+    return{c:l.c,n,b,nx,ny,pl:[],hit:0}})};sKick()});
+const sSize=()=>{const d=Math.min(devicePixelRatio||1,2);sCv.width=sCv.clientWidth*d;sCv.height=sCv.clientHeight*d};
+new ResizeObserver(()=>{sSize();sKick()}).observe(sCv);
+new IntersectionObserver(e=>{sVis=e[0].isIntersecting;sKick()}).observe(sCv);
+function sKick(){if(!sRaf)sRaf=requestAnimationFrame(sDraw)}
+sBox.addEventListener('pointermove',e=>{if(!topo)return;const r=sCv.getBoundingClientRect(),k=topo.w/r.width,now=performance.now();
+  const x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,dt=Math.max(8,now-sMouse.t);
+  if(sMouse.t&&now-sMouse.t<100){sMouse.vx=(x-sMouse.x)/dt;sMouse.vy=(y-sMouse.y)/dt}else{sMouse.vx=sMouse.vy=0}
+  const px=sMouse.x,py=sMouse.y;sMouse.x=x;sMouse.y=y;sMouse.t=now;
+  const speed=Math.hypot(sMouse.vx,sMouse.vy);
+  for(const l of topo.lines){if(now-l.hit<140)continue;let best=1e9,bi=-1;
+    for(let i=0;i<l.n;i++){const dx=l.b[i*2]-x,dy=l.b[i*2+1]-y,dd=dx*dx+dy*dy;if(dd<best){best=dd;bi=i}}
+    const R=Math.max(12,speed*14);if(best<R*R){const s=Math.sign(sMouse.vx*l.nx[bi]+sMouse.vy*l.ny[bi])||1;
+      l.pl.push({i:bi,A:s*Math.min(30,9+speed*16),t0:now,W:13+Math.round(Math.random()*5),f:5.5+Math.random()*2.5});if(l.pl.length>4)l.pl.shift();l.hit=now}}
+  sKick()});
+function sDraw(now){sRaf=0;if(!topo)return;const W=sCv.width,k=W/topo.w,t=reduce?0:now/1000;
+  sx.clearRect(0,0,W,sCv.height);sx.strokeStyle='#151515';sx.lineWidth=Math.max(1.2,2.6*k);sx.lineJoin=sx.lineCap='round';
+  const X=new Float32Array(2048),Y=new Float32Array(2048);
+  for(const l of topo.lines){const b=l.b,n=l.n;l.pl=l.pl.filter(p=>now-p.t0<1900);
+    for(let i=0;i<n;i++){const x=b[i*2],y=b[i*2+1];
+      let ox=Math.sin(t*.45+y*.007+x*.003)*4.5+Math.sin(t*.29+x*.011+1.7)*2.5,oy=Math.cos(t*.38+x*.006-y*.004)*4.5+Math.sin(t*.23+y*.012)*2.2;
+      let v=0;for(const p of l.pl){let d=i-p.i;if(l.c){if(d>n/2)d-=n;if(d<-n/2)d+=n}if(Math.abs(d)<p.W){const dt=(now-p.t0)/1000,env=Math.cos(Math.PI*d/(2*p.W))**2;v+=p.A*env*Math.exp(-dt*2.6)*Math.cos(6.2832*p.f*dt)}}
+      X[i]=(x+ox+l.nx[i]*v)*k;Y[i]=(y+oy+l.ny[i]*v)*k}
+    sx.beginPath();sx.moveTo(l.c?(X[0]+X[n-1])/2:X[0],l.c?(Y[0]+Y[n-1])/2:Y[0]);
+    for(let i=0;i<n-1;i++)sx.quadraticCurveTo(X[i],Y[i],(X[i]+X[i+1])/2,(Y[i]+Y[i+1])/2);
+    if(l.c){sx.quadraticCurveTo(X[n-1],Y[n-1],(X[0]+X[n-1])/2,(Y[0]+Y[n-1])/2)}else sx.lineTo(X[n-1],Y[n-1]);sx.stroke()}
+  if(sVis&&!reduce)sRaf=requestAnimationFrame(sDraw)}
+
+/* ---------- Audio sintetizado: melodías por instrumento ---------- */
+let AC=null,bus=null,verb=null;
+const ac=()=>{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const L=AC.sampleRate*2.2,ir=AC.createBuffer(2,L,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}verb=AC.createConvolver();verb.buffer=ir;const vg=AC.createGain();vg.gain.value=.28;verb.connect(vg).connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC};
+const hz=m=>440*2**((m-69)/12);
+function newBus(){const a=ac();if(bus){const old=bus;old.gain.setTargetAtTime(0,a.currentTime,.06);setTimeout(()=>old.disconnect(),600)}bus=a.createGain();bus.gain.value=.9;bus.connect(a.destination);bus.connect(verb);return bus}
+function pluck(m,at,dur,{decay=.996,bright=.5,out,vol=.5}){const a=ac(),sr=a.sampleRate,N=Math.round(sr/hz(m)),len=Math.floor(sr*dur),buf=a.createBuffer(1,len,sr),d=buf.getChannelData(0),r=new Float32Array(N);
+  let prev=0;for(let i=0;i<N;i++){const w=Math.random()*2-1;prev=prev*(1-bright)+w*bright;r[i]=prev}
+  let p=0;for(let i=0;i<len;i++){const nx=(p+1)%N,y=r[p];r[p]=decay*.5*(r[p]+r[nx]);d[i]=y;p=nx}
+  const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=vol;s.connect(g).connect(out);s.start(a.currentTime+at)}
+function acoustic(){const a=ac(),o=newBus(),body=a.createBiquadFilter(),lp=a.createBiquadFilter();body.type='peaking';body.frequency.value=180;body.gain.value=5;lp.type='lowpass';lp.frequency.value=5200;body.connect(lp).connect(o);
+  const pat=[[43,50,55,59,62,59,55,50],[40,47,52,55,59,55,52,47],[48,55,60,64,67,64,60,55],[50,57,62,66,69,66,62,57]];let t=.02;
+  pat.forEach((bar,bi)=>bar.forEach((m,i)=>{pluck(m,t,2.6,{decay:.997,bright:.45,out:body,vol:i?.42:.55});t+=.17}));
+  [50,57,62,66,69].forEach((m,i)=>pluck(m,t+.04+i*.025,3.2,{decay:.998,bright:.5,out:body,vol:.36}))}
+function electric(){const a=ac(),o=newBus(),ws=a.createWaveShaper(),lp=a.createBiquadFilter(),dl=a.createDelay(),fb=a.createGain(),pre=a.createGain();
+  const c=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1024-1;c[i]=Math.tanh(x*6)}ws.curve=c;ws.oversample='4x';pre.gain.value=2.2;lp.type='lowpass';lp.frequency.value=3000;dl.delayTime.value=.24;fb.gain.value=.25;
+  const post=a.createGain();post.gain.value=.38;pre.connect(ws).connect(lp).connect(post).connect(o);post.connect(dl);dl.connect(fb).connect(dl);dl.connect(o);
+  [[45,0],[52,.012],[57,.024]].forEach(([m,t])=>pluck(m,t,1.6,{decay:.999,bright:.8,out:pre,vol:.5}));
+  [[57,.62,.5],[60,.84,.5],[62,1.06,.4],[63,1.24,.25],[64,1.36,.6],[67,1.64,.5],[69,1.9,.8],[72,2.3,1.2],[69,2.3,1.2],[64,3.0,.4],[62,3.2,.4],[60,3.42,.4],[57,3.66,2]]
+    .forEach(([m,t,d])=>pluck(m,t,d+.6,{decay:.9985,bright:.75,out:pre,vol:.5}))}
+function pianoNote(m,at,dur,vol,out){const a=ac(),f=hz(m),t=a.currentTime+at,amps=[1,.55,.32,.2,.12,.07,.04];
+  amps.forEach((A,h)=>{const n=h+1,o=a.createOscillator(),g=a.createGain();o.frequency.value=f*n*Math.sqrt(1+.0004*n*n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(A*vol,t+.006);g.gain.exponentialRampToValueAtTime(A*vol*.35,t+.25/n+.08);g.gain.exponentialRampToValueAtTime(.0001,t+dur/(1+h*.35));o.connect(g).connect(out);o.start(t);o.stop(t+dur+.1)})}
+function piano(){const a=ac(),o=newBus(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.connect(o);
+  const ch=[[0,[48,55,64]],[1.2,[45,52,60]],[2.4,[41,53,57]],[3.3,[43,55,59]],[3.9,[48,60,64,67]]];
+  ch.forEach(([t,ns])=>ns.forEach((m,i)=>pianoNote(m,t+i*.012,t>3.8?4:2.2,.07,lp)));
+  [[72,0],[76,.3],[79,.6],[76,.9],[81,1.2],[79,1.5],[76,1.8],[72,2.1],[77,2.4],[76,2.7],[74,3.0],[74,3.3],[71,3.6],[72,3.9]]
+    .forEach(([m,t])=>pianoNote(m,t,t>3.8?4:1.8,.11,lp))}
+const MELODY={acusticas:acoustic,electricas:electric,piano};
+
+/* ---------- Catálogo ---------- */
+const CAT={
+ acusticas:[{id:'dread',name:'Guitarra Dreadnought',img:['dread-1','dread-2','dread-3'],txt:'Cuerpo amplio de graves profundos y gran presencia, ideal para rasgueo y acompañamiento.'},
+            {id:'jumbo',name:'Guitarra Jumbo',img:['jumbo-1','jumbo-2','jumbo-3'],txt:'Caja de gran tamaño con proyección potente y una resonancia envolvente.'}],
+ electricas:[{id:'les',name:'Guitarra Les Wood',img:['les-1','les-2','les-3'],txt:'Cuerpo sólido con sustain largo y tono cálido, pensada para rock y blues.'},
+             {id:'strat',name:'Guitarra Metalwood Stratocaster',img:['strat-1','strat-2','strat-3'],txt:'Formato clásico de doble cutaway, ágil y brillante, con el carácter de cada veta rescatada.'}],
+ piano:[{id:'piano',name:'Piano digital con teclado semi-pesado',img:['piano-1'],txt:'Mueble de madera recuperada y teclado semi-pesado con una respuesta natural al tacto.'}]};
+const ALL=Object.values(CAT).flat();
+const prods=$('#prods'),catWrap=$('#catalogo');let curCat=null;
+function showCat(c){curCat=c;$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.cat===c));
+  prods.innerHTML=CAT[c].map(p=>`<article class="prod" data-id="${p.id}"><div class="car"><div class="track">${p.img.map((im,i)=>`<figure><img src="assets/img/${im}.jpg" alt="${p.name}, foto ${i+1}" loading="lazy"></figure>`).join('')}</div>
+   ${p.img.length>1?`<button class="arr p" aria-label="Foto anterior">‹</button><button class="arr n" aria-label="Foto siguiente">›</button><div class="dots">${p.img.map((_,i)=>`<button aria-label="Foto ${i+1}" class="${i?'':'on'}"></button>`).join('')}</div>`:''}</div>
+   <div class="info"><h3>${p.name}</h3><p>${p.txt}</p><button class="add">Añadir al carrito</button></div></article>`).join('');
+  prods.classList.remove('fade');void prods.offsetWidth;prods.classList.add('fade');
+  $$('.prod').forEach(initCar)}
+function initCar(el){const tr=el.querySelector('.track'),n=tr.children.length;if(n<2)return;const dots=[...el.querySelectorAll('.dots button')];let timer=0;
+  const idx=()=>Math.round(tr.scrollLeft/tr.clientWidth);
+  const go=i=>tr.scrollTo({left:((i+n)%n)*tr.clientWidth,behavior:'smooth'});
+  tr.addEventListener('scroll',()=>{const i=idx();dots.forEach((d,j)=>d.classList.toggle('on',i===j))},{passive:true});
+  el.querySelector('.p').onclick=()=>go(idx()-1);el.querySelector('.n').onclick=()=>go(idx()+1);dots.forEach((d,j)=>d.onclick=()=>go(j));
+  el.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx()+1);if(e.key==='ArrowLeft')go(idx()-1)});
+  el.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;clearInterval(timer);timer=setInterval(()=>go(idx()+1),2200)});
+  el.addEventListener('pointerleave',()=>{clearInterval(timer);go(0)})}
+$$('.tab').forEach(t=>t.onclick=()=>showCat(t.dataset.cat));
+const sweep=$('#sweep');let sweeping=false;
+$$('.card').forEach(c=>c.addEventListener('click',()=>{const cat=c.dataset.cat;
+  try{MELODY[cat]()}catch(e){}
+  $$('.card').forEach(x=>x.classList.toggle('playing',x===c));
+  if(sweeping)return;sweeping=true;sweep.classList.remove('run');void sweep.offsetWidth;sweep.classList.add('run');
+  setTimeout(()=>{catWrap.classList.add('open');showCat(cat);catWrap.scrollIntoView({behavior:'instant',block:'start'})},reduce?0:480);
+  setTimeout(()=>{sweeping=false},reduce?20:1080)}));
+
+/* ---------- Carrito ---------- */
+let cart=[];try{cart=JSON.parse(localStorage.getItem('rv-cart')||'[]').filter(id=>ALL.some(p=>p.id===id))}catch(e){}
+const badge=$('#badge'),drawer=$('#drawer'),scrim=$('#scrim'),list=$('#cartList');
+function renderCart(){badge.textContent=cart.length;badge.classList.toggle('show',cart.length>0);try{localStorage.setItem('rv-cart',JSON.stringify(cart))}catch(e){}
+  list.innerHTML=cart.length?cart.map((id,i)=>{const p=ALL.find(x=>x.id===id);return`<li><img src="assets/img/${p.img[0]}.jpg" alt=""><div>${p.name}</div><button data-i="${i}" aria-label="Quitar">×</button></li>`}).join(''):'<p class="empty">Tu carrito está vacío.</p>';
+  $('#checkout').disabled=!cart.length;$('#checkout').style.opacity=cart.length?1:.5}
+prods.addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;cart.push(b.closest('.prod').dataset.id);renderCart();badge.classList.remove('bump');void badge.offsetWidth;badge.classList.add('bump');b.textContent='Añadido ✓';setTimeout(()=>b.textContent='Añadir al carrito',1400)});
+list.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){cart.splice(+b.dataset.i,1);renderCart()}});
+const openCart=o=>{drawer.classList.toggle('open',o);scrim.classList.toggle('open',o)};
+$('#cartBtn').onclick=()=>openCart(true);$('#closeCart').onclick=scrim.onclick=()=>openCart(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
+$('#checkout').onclick=()=>{const names=cart.map(id=>ALL.find(p=>p.id===id).name);$('#fMsg').value='Hola, me interesa: '+names.join(', ')+'.';openCart(false);$('#contacto').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#fNombre').focus({preventScroll:true}),700)};
+renderCart();
+
+/* ---------- Formulario, menú y navegación ---------- */
+$('#form').addEventListener('submit',e=>{e.preventDefault();$('#ok').classList.add('show')});
+const nav=$('#nav'),burger=$('#burger');
+burger.onclick=()=>{const o=!nav.classList.contains('open');nav.classList.toggle('open',o);burger.setAttribute('aria-expanded',o)};
+$$('.nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');burger.setAttribute('aria-expanded',false)}));
+const secs=['mas-alla','que-hacemos','instrumentos','contacto'].map(id=>document.getElementById(id));
+const navObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>
